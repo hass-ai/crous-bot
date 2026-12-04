@@ -140,23 +140,20 @@ USER_AGENT = (
 # Si le fichier n'existe pas, le bot tourne en vue non-boursier seule.
 
 # --- Timing ---
-# Avec l'API (1 requête par cycle au lieu de 60 pages), on peut scanner
-# souvent sans être agressif. 5s = débit moyen ~0,4 req/s, toujours
-# modeste, pour une détection quasi immédiate.
-SCAN_INTERVAL = 5   # secondes entre deux cycles complets
+# L'IP du serveur a été bloquée par le site du CROUS du 01/12 au 04/12/2026 :
+# on reste discret pour ne pas recommencer. 15s = détection en moins de 15s.
+SCAN_INTERVAL = 15  # secondes entre deux cycles complets
 
-# Si le cycle précédent a échoué (site en surcharge, "trop nombreux",
-# erreur réseau...) : normalement plus vite que SCAN_INTERVAL pour
-# attraper la réouverture, mais SCAN_INTERVAL est déjà très rapide (5s)
-# donc même valeur ici — pas la peine d'aller plus vite en échec.
-SCAN_INTERVAL_RECUPERATION = 5
+# Si le cycle précédent a échoué (site en surcharge, blocage, erreur
+# réseau...) : on attend PLUS longtemps, pour ne pas insister sur un site
+# qui refuse déjà nos requêtes.
+SCAN_INTERVAL_RECUPERATION = 60
 
-# En cas d'échec (page "trop nombreux"...), quelques tentatives RAPPROCHÉES
-# avant d'abandonner le cycle : la file d'attente du CROUS laisse parfois
-# passer une requête sur une courte fenêtre, comme rafraîchir plusieurs
-# fois de suite à la main plutôt qu'une seule fois toutes les 30s.
-SCAN_BURST_TENTATIVES = 10  # tentatives rapprochées avant d'abandonner
-SCAN_BURST_PAUSE = 2        # secondes entre chaque tentative rapprochée
+# En cas d'échec, quelques tentatives rapprochées avant d'abandonner le
+# cycle (la file d'attente du CROUS laisse parfois passer une requête),
+# mais peu nombreuses et espacées, pour ne pas ressembler à une rafale.
+SCAN_BURST_TENTATIVES = 3   # tentatives rapprochées avant d'abandonner
+SCAN_BURST_PAUSE = 5        # secondes entre chaque tentative rapprochée
 
 # --- Persistance ---
 # État des conversations /start-/changer en cours (survit à un redémarrage) :
